@@ -201,8 +201,10 @@ def texts(lang: str, c: dict) -> dict:
                 "проверка: python verify.py",
                 "описание на другом языке: python make_doc.py --lang en "
                 "(ru — русский, en — English);",
-                "если пунктов станет больше 99, номера станут трёхзначными и не поместятся "
-                "в центр — тогда нужно увеличивать пустой центр или уменьшать глифы.",
+                "если пунктов станет больше 99, номера станут трёхзначными: пустой центр "
+                "пришлось бы увеличить до 19 x 19 (≈26% кода), а на таком коды перестают "
+                "читаться — генератор откажется собирать такой набор. Обойти можно флагом "
+                "--allow-large-centre, но результат обязательно проверять через verify.py.",
             ],
         }
 
@@ -349,8 +351,10 @@ def texts(lang: str, c: dict) -> dict:
             "verify: python verify.py",
             "a description in another language: python make_doc.py --lang en "
             "(ru for Russian, en for English);",
-            "with more than 99 items the numbers become three digits and no longer fit the "
-            "centre — then the blank centre has to grow or the glyphs shrink.",
+            "with more than 99 items the numbers become three digits and the centre would "
+            "have to grow to 19 x 19 (≈26% of the code), where the codes stop scanning — "
+            "the generator refuses to build such a pack. --allow-large-centre overrides "
+            "the refusal, but the result must then be checked with verify.py.",
         ],
     }
 

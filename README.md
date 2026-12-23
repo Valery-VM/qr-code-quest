@@ -153,6 +153,38 @@ The script exits with a non-zero code if anything fails to decode.
 | `--ecc` | `h` | error correction level; the blank centre needs `h` |
 | `--padding` | `1` | blank modules around the number |
 | `--no-png`, `--no-preview` | — | skip individual codes / preview images |
+| `--allow-large-centre` | off | build even if the blank centre is riskily large; check the result with `verify.py` |
+
+## How to change or rebuild
+
+Everything is driven by the phrase list and a few options.
+
+| What you want | How |
+|---|---|
+| different places | edit `phrases.txt`, one phrase per line — numbering follows the line order and is recalculated on every run |
+| more codes per sheet | `--cols` / `--rows` (e.g. `--cols 3 --rows 4` gives 12; the codes get smaller) |
+| bigger codes | raise `--module-px` (18 px at 300 dpi = 1.52 mm per module); if they no longer fit, extra sheets are added |
+| another paper size | `--page a4`, `a5` or `letter` |
+| no cut frame | `--border-mm 0` |
+| rebuild | `python qr_page.py` — the PDF, the previews and the individual codes are all rewritten |
+| check the result | `python verify.py` |
+| the description document | `python make_doc.py --lang ru` or `--lang en` |
+
+Three things worth knowing:
+
+- **A phrase is just a phrase.** Nothing is interpreted: if the line says
+  `pillow`, the phone shows `pillow`. The generator only capitalises the first
+  letter of each line.
+- **Keep the list under 100 items.** Up to 99 the number is two digits and the
+  blank centre stays 13 × 13 modules (about 12–16% of the code), comfortably
+  inside what error correction H absorbs. From 100 items the number becomes
+  three digits and the centre would have to grow to 19 × 19 (about 26%), at which
+  point the codes stop scanning — so the generator refuses to build such a pack
+  rather than silently producing codes that do not read. `--allow-large-centre`
+  overrides the refusal for experiments; check the result with `verify.py` before
+  printing.
+- **Want a different look?** The digits are a 5 × 7 bitmap font — `GLYPHS` at the
+  top of `qr_page.py` — and `--padding` sets the blank margin around the number.
 
 ## Repository layout
 

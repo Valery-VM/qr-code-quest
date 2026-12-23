@@ -73,6 +73,22 @@ ECC_LEVELS = {
     "h": ERROR_CORRECT_H,
 }
 
+# The largest blank centre the codes were measured to survive, as a fraction of
+# the whole code. Error correction H recovers ~30% of the *codewords*, but a
+# solid blank square concentrates the damage in a few blocks, so the practical
+# limit is lower. Decoding the rendered images gave:
+#
+#     version 4, 13x13 (15.5%)  -> reads
+#     version 5, 13x13 (12.3%)  -> reads
+#     version 5, 15x15 (16.4%)  -> reads
+#     version 5, 17x17 (21.1%)  -> reads
+#     version 4, 15x15 (20.7%)  -> does NOT read
+#     version 5, 19x19 (26.4%)  -> does NOT read
+#
+# A fifth of the code keeps every layout we ship comfortably inside the safe
+# side; bigger centres need --allow-large-centre and a check with verify.py.
+MAX_CLEARED = 0.20
+
 # 5x7 bitmap font for the digits of the ordinal number
 GLYPHS = {
     "0": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
@@ -298,6 +314,10 @@ def main(argv: list[str] | None = None) -> int:
                    help="do not keep individual code images")
     p.add_argument("--no-preview", action="store_true",
                    help="do not write preview images")
+    p.add_argument("--allow-large-centre", action="store_true",
+                   help="build even if the blank centre is larger than the measured "
+                        "safe limit — the codes may stop scanning, so check them with "
+                        "verify.py before printing")
     args = p.parse_args(argv)
 
     phrases = load_phrases(args.phrases or default_phrases_file())
@@ -318,6 +338,23 @@ def main(argv: list[str] | None = None) -> int:
     modules = 17 + 4 * version
     side_px = (modules + 2 * args.quiet) * args.module_px
     side_mm = side_px / args.dpi * 25.4
+
+    cleared = clear * clear / (modules * modules)
+    if cleared > MAX_CLEARED:
+        if not args.allow_large_centre:
+            raise SystemExit(
+                f"the ordinal number needs a {clear}x{clear} module blank centre = "
+                f"{cleared:.1%} of the code, which is more than error correction H "
+                f"can absorb (about {MAX_CLEARED:.0%}; measured by decoding the "
+                f"rendered images).\n"
+                f"This is what happens when the numbers run to three digits, i.e. "
+                f"with more than 99 items: keep the list under 100 items, or make "
+                f"the glyphs narrower.\n"
+                f"To build it anyway and check the result yourself, pass "
+                f"--allow-large-centre.")
+        print(f"warning: the blank centre is {cleared:.1%} of the code, above the "
+              f"measured safe {MAX_CLEARED:.0%} — the codes may not scan; check them "
+              f"with verify.py before printing", file=sys.stderr)
 
     page_mm = tuple(v / mm for v in PAGE_SIZES[args.page])
     layout = compute_layout(side_mm, args.cols, args.rows, args.margin_mm, page_mm)
@@ -341,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"phrases      : {len(payloads)}")
     print(f"QR version   : {version} ({modules}x{modules} modules), ECC {args.ecc.upper()}")
     print(f"blank centre : {clear}x{clear} modules = {cleared:.1%} of the code "
-          f"(ECC h recovers ~30%)")
+          f"(ECC h recovers ~30% of the codewords)")
     print(f"code size    : {side_mm:.2f} x {side_mm:.2f} mm "
           f"({side_mm / (modules + 2 * args.quiet):.2f} mm per module)")
     print(f"sheet        : {args.page.upper()}, {args.cols}x{args.rows} = {per_page} codes, "
