@@ -1,19 +1,46 @@
 # qr-code-quest
 
 Print-ready QR sheets for a home treasure hunt: every code hides a place or an
-item, and the **ordinal number is printed in a blank centre of the code** — so
-whoever finds a card immediately knows which clue comes next.
+item, and the **ordinal number is printed in a blank centre of the code**.
 
 ![Example sheet](examples/page-1.png)
 
+## The idea
+
+A QR treasure hunt is a game of hot-and-cold without written notes: the clues
+themselves are QR codes, stuck where the next one is hidden.
+
+1. **You pick the places.** One short phrase each — *pillow*, *chair*, *the box
+   on top of the wardrobe* — one phrase per line in `phrases.txt`.
+2. **The generator makes the codes.** The list turns into a set of QR codes, and
+   the number of each one is printed in its centre: 1, 2, 3 … to the end of the
+   list.
+3. **You hide them.** Print the sheets, cut the codes apart along the frames and
+   put each code where it belongs. On self-adhesive A4 paper they simply become
+   stickers.
+4. **The player follows the numbers.** They start at code #1, scan it with a
+   phone camera (no app and no internet needed) and read the word. That word is
+   where the next code is: go there, find it, scan it, repeat. The treasure is
+   waiting at the end of the chain.
+
+The number in the centre is what makes the hunt manageable rather than a pile of
+random codes:
+
+- **it sets the order** — the clues can be hidden in any order you like, and the
+  player still walks one clear path from the first to the last;
+- **it shows what has been found** — the host sees which clues are already gone
+  and which are still out there, without keeping a separate list;
+- **it catches mistakes** — a clue found out of turn gives itself away at once,
+  and a code that has been moved can be put back where it belongs.
+
 Everything is generated locally with the [`qrcode`](https://pypi.org/project/qrcode/)
-library. No third-party QR service is involved, so your phrases never leave your
+library: no third-party QR service is involved, so your phrases never leave your
 computer.
 
 ## Features
 
-- the number is printed **inside** the code, in a blank square — no stickers, no
-  second printing pass, no extra labels;
+- the number is printed **inside** the code, in a blank square — no second
+  printing pass, no separate number labels, nothing to line up by hand;
 - all codes on a sheet are identical in size: the smallest QR version that fits
   the longest phrase is chosen once and reused everywhere;
 - the blank centre is validated against the QR function patterns (finders,
