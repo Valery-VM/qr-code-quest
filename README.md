@@ -8,7 +8,7 @@ item, and the **ordinal number is printed in a blank centre of the code**.
 ## The idea
 
 A QR treasure hunt is a game of hot-and-cold without written notes: the clues
-themselves are QR codes, stuck where the next one is hidden.
+themselves are QR codes, stuck in the places the hunt passes through.
 
 1. **You pick the places.** One short phrase each — *pillow*, *chair*, *the box
    on top of the wardrobe* — one phrase per line in `phrases.txt`.
@@ -16,12 +16,24 @@ themselves are QR codes, stuck where the next one is hidden.
    the number of each one is printed in its centre: 1, 2, 3 … to the end of the
    list.
 3. **You hide them.** Print the sheets, cut the codes apart along the frames and
-   put each code where it belongs. On self-adhesive A4 paper they simply become
-   stickers.
+   put each code in its place; on self-adhesive A4 paper they simply become
+   stickers. And in every place a code names, hide a small prize as well.
 4. **The player follows the numbers.** They start at code #1, scan it with a
-   phone camera (no app and no internet needed) and read the word. That word is
-   where the next code is: go there, find it, scan it, repeat. The treasure is
-   waiting at the end of the chain.
+   phone camera (no app and no internet needed) and read the word. The word names
+   an item or a place: the player goes there, looks around, finds the next code —
+   and, tucked away a little better, the prize that belongs to that place. Then
+   the next code, and so on.
+
+There is no single treasure waiting at the end of the chain: **every place a code
+points to has something in it.** The two halves of the game are deliberately
+different in difficulty:
+
+- **the codes are easy to spot** — they are meant to be seen while you walk
+  around and look about;
+- **the prize is a little harder to find** — it is hidden properly in the very
+  place the code names, and finding it is what confirms the phrase was read
+  correctly: if the place is empty, either the code is talking about something
+  else or the place was misread.
 
 The number in the centre is what makes the hunt manageable rather than a pile of
 random codes:
