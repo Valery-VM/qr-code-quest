@@ -1,0 +1,4 @@
+# only needed to run verify.py (checking the finished PDF by decoding it)
+pypdfium2>=4.0
+zxing-cpp>=2.2
+# opencv-python>=4.8    # optional fallback decoder, used if zxing-cpp is missing

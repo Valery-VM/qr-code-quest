@@ -1,0 +1,151 @@
+# qr-code-quest
+
+Print-ready QR sheets for a home treasure hunt: every code hides a place or an
+item, and the **ordinal number is printed in a blank centre of the code** — so
+whoever finds a card immediately knows which clue comes next.
+
+![Example sheet](examples/page-1.png)
+
+Everything is generated locally with the [`qrcode`](https://pypi.org/project/qrcode/)
+library. No third-party QR service is involved, so your phrases never leave your
+computer.
+
+## Features
+
+- the number is printed **inside** the code, in a blank square — no stickers, no
+  second printing pass, no extra labels;
+- all codes on a sheet are identical in size: the smallest QR version that fits
+  the longest phrase is chosen once and reused everywhere;
+- the blank centre is validated against the QR function patterns (finders,
+  timing, alignment, format and version info) for every version, so the code
+  keeps scanning;
+- error correction level **H** (recovers up to ~30% of the data) is what makes
+  the blank centre possible — on the default layout the centre is ~12–15% of the
+  code;
+- a thin frame is drawn exactly on the code border, so cutting along it keeps the
+  whole quiet zone intact;
+- multi-page A4 PDF, plus individual code images and page previews;
+- `verify.py` renders the finished PDF back to a bitmap and decodes every code —
+  you know the print will scan before you waste paper.
+
+## Quick start
+
+Python 3.10 or newer.
+
+```powershell
+pip install -r requirements.txt
+copy phrases.example.txt phrases.txt      # then edit it: one phrase per line
+python qr_page.py
+```
+
+Result:
+
+```
+out/qr_sheets_a4.pdf      ready to print
+out/preview/page-1.png    preview images (72 dpi)
+out/codes/01.png ...      individual codes (810 x 810 px)
+```
+
+## Printing
+
+- A4, scale **100 %** — not "fit to page";
+- black & white, best quality;
+- cut along the frames;
+- print one test sheet first and scan it with the phone you will really use.
+
+## Bigger codes, or more per sheet
+
+The code size is
+`(modules + 2 x quiet) x module-px / dpi x 25.4 mm`. With the bundled example
+phrases the code is QR version 4 (33 x 33 modules), so at the default
+18 px/module @ 300 dpi every code is 62.5 mm. These are the largest layouts that
+still fit on one A4 sheet (same example phrases):
+
+| codes per sheet | command | code size |
+|---|---|---|
+| 8 (default) | `python qr_page.py --module-px 20` | 69.4 mm (1.69 mm/module) |
+| 9 | `python qr_page.py --cols 3 --rows 3` | 62.5 mm |
+| 12 | `python qr_page.py --cols 3 --rows 4 --module-px 16` | 55.5 mm |
+| 16 | `python qr_page.py --cols 4 --rows 4 --module-px 14` | 48.6 mm |
+| 6 (largest) | `python qr_page.py --cols 2 --rows 3 --module-px 27` | 93.7 mm (2.29 mm/module) |
+
+Keep at least ~1 mm per module if the codes should be readable from arm's length;
+the defaults give 1.52 mm. Longer phrases raise the QR version, so the same
+`--module-px` yields slightly larger codes — the layout and the page count are
+recalculated automatically.
+
+## How it works
+
+1. read the phrase file and capitalise the first letter of every line;
+2. pick the smallest QR version that fits the longest phrase with ECC **H**, and
+   the smallest blank centre that fits the ordinal number (5x7 bitmap digits,
+   one or two digits). The centre is checked to never overlap a function pattern;
+3. draw the blank centre and the number straight into the module matrix;
+4. lay the codes out with equal gaps, draw the cut frames, write the PDF;
+5. `verify.py` renders that very PDF at 200 dpi, cuts every cell out and decodes
+   it with zxing-cpp, and additionally compares the printed number with the
+   expected glyph bitmap.
+
+## Verification
+
+```powershell
+pip install -r requirements-dev.txt
+python verify.py                      # checks out/qr_sheets_a4.pdf
+python verify.py --render-dpi 150     # the same at a lower resolution
+```
+
+Output with the bundled phrases:
+
+```
+decoder      : zxing-cpp
+  page 1: decoded 8/8, centre 8/8
+  page 2: decoded 4/4, centre 4/4
+TOTAL: decoded 12/12, centre 12/12
+```
+
+`zxing-cpp` is the primary decoder; OpenCV is used as a fallback if zxing-cpp is
+not installed (it is available in `requirements-dev.txt` as an optional extra).
+The script exits with a non-zero code if anything fails to decode.
+
+## Command line
+
+| option | default | meaning |
+|---|---|---|
+| `--phrases FILE` | `phrases.txt`, else `phrases.example.txt` | one phrase per line |
+| `--out DIR` | `out` | output directory |
+| `--page` | `a4` | sheet size: `a4`, `a5`, `letter` |
+| `--cols`, `--rows` | `2`, `4` | grid on the sheet |
+| `--module-px` | `18` | pixels per module — this is what sets the print size |
+| `--dpi` | `300` | resolution of the embedded code images |
+| `--quiet` | `4` | quiet zone, in modules |
+| `--margin-mm` | `5.0` | sheet margins |
+| `--border-mm` | `0.25` | cut frame width, `0` disables the frame |
+| `--ecc` | `h` | error correction level; the blank centre needs `h` |
+| `--padding` | `1` | blank modules around the number |
+| `--no-png`, `--no-preview` | — | skip individual codes / preview images |
+
+## Repository layout
+
+```
+qr_page.py            generator (library + CLI)
+verify.py             check a finished PDF by decoding it
+make_doc.py           optional: build a Russian project description (.docx)
+phrases.example.txt   demo phrase list
+examples/             images used in this README
+```
+
+## Optional: a written description
+
+```powershell
+python make_doc.py --phrases phrases.txt --out project-description.docx
+```
+
+Produces a ready-made Russian document — the idea, the task, how it was solved,
+the phrase table, and how to run the game — with the real numbers taken from the
+generator, so they cannot drift from actual output.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+Русская версия: [README.ru.md](README.ru.md)

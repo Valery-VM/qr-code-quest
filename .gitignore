@@ -1,0 +1,15 @@
+# generated output
+out/
+codes/
+preview/
+*.pdf
+
+# your own phrase list and generated documents stay local
+phrases.txt
+*.docx
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
