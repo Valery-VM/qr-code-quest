@@ -23,7 +23,8 @@ computer.
   the blank centre possible — on the default layout the centre is ~12–15% of the
   code;
 - a thin frame is drawn exactly on the code border, so cutting along it keeps the
-  whole quiet zone intact;
+  whole quiet zone intact — print on self-adhesive A4 paper and the sheet turns
+  into stickers;
 - multi-page A4 PDF, plus individual code images and page previews;
 - `verify.py` renders the finished PDF back to a bitmap and decodes every code —
   you know the print will scan before you waste paper.
@@ -50,7 +51,9 @@ out/codes/01.png ...      individual codes (810 x 810 px)
 
 - A4, scale **100 %** — not "fit to page";
 - black & white, best quality;
-- cut along the frames;
+- **self-adhesive A4 paper** turns the sheet into stickers: cut along the frames,
+  peel the backing off each one and stick it where it belongs; plain paper works
+  just as well if you would rather place the cards instead of sticking them on;
 - print one test sheet first and scan it with the phone you will really use.
 
 ## Bigger codes, or more per sheet
@@ -138,11 +141,13 @@ examples/             images used in this README
 
 ```powershell
 python make_doc.py --phrases phrases.txt --out project-description.docx
+python make_doc.py --lang en --out project-description-en.docx
 ```
 
-Produces a ready-made Russian document — the idea, the task, how it was solved,
-the phrase table, and how to run the game — with the real numbers taken from the
-generator, so they cannot drift from actual output.
+Produces a ready-made document — the idea, the task, how it was solved, the item
+table, and how to run the game — with the real numbers taken from the generator,
+so they cannot drift from actual output. Two languages are available: `--lang ru`
+(the default) and `--lang en`.
 
 ## License
 
