@@ -35,6 +35,12 @@ different in difficulty:
   correctly: if the place is empty, either the code is talking about something
   else or the place was misread.
 
+You can also slip **dud codes** into the list: a phrase that is itself a joke
+("Oops, no luck this time"). Such a code is printed, cut and stuck on like any
+other, but no prize lies behind it — the player scans the sticker and gets the
+brush-off. A couple of duds keep the tension up and stop the route turning into a
+mechanical prize collection.
+
 The number in the centre is what makes the hunt manageable rather than a pile of
 random codes:
 

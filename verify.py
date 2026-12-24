@@ -159,13 +159,17 @@ def main(argv: list[str] | None = None) -> int:
             plain_ok += ok_text
             page_plain += ok_text
 
-            # the blank centre, downsampled back to one value per module
+            # read the blank centre back: one sample per module, taken at the
+            # centre of that module, so the result does not depend on how many
+            # pixels happen to fall on a module at this render scale
             ppm = s / (modules + 2 * args.quiet)
             lo_module = args.quiet + modules // 2 - clear // 2
-            c0 = int(round(lo_module * ppm))
-            step_px = max(1, int(round(clear * ppm)) // clear)
-            blocks = cell[c0:c0 + clear * step_px, c0:c0 + clear * step_px]
-            obs = blocks.reshape(clear, step_px, clear, step_px).mean(axis=(1, 3)) < 128
+            obs = np.zeros((clear, clear), dtype=bool)
+            for i in range(clear):
+                for j in range(clear):
+                    y_px = min(s - 1, int(round((lo_module + i + 0.5) * ppm)))
+                    x_px = min(s - 1, int(round((lo_module + j + 0.5) * ppm)))
+                    obs[i, j] = cell[y_px, x_px] < 128
             ok_centre = bool((obs == centre_mask(number, clear)).all())
             centre_ok += ok_centre
             page_centre += ok_centre
