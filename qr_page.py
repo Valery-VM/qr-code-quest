@@ -293,6 +293,8 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     p.add_argument("--phrases", help="text file, one phrase per line")
     p.add_argument("--out", default="out", help="output directory")
+    p.add_argument("--start", type=int, default=1,
+                   help="ordinal number of the first code (continues an existing set)")
     p.add_argument("--page", default="a4", choices=sorted(PAGE_SIZES),
                    help="sheet size")
     p.add_argument("--cols", type=int, default=DEFAULTS["cols"])
@@ -323,8 +325,12 @@ def main(argv: list[str] | None = None) -> int:
     phrases = load_phrases(args.phrases or default_phrases_file())
     payloads = [t[:1].upper() + t[1:] for t in phrases]
     ecc = ECC_LEVELS[args.ecc]
+    start = args.start
+    if start < 1:
+        raise SystemExit("--start must be 1 or more")
 
-    needed = max(needed_clear(n, args.padding) for n in range(1, len(payloads) + 1))
+    needed = max(needed_clear(n, args.padding)
+                 for n in range(start, start + len(payloads)))
     version = choose_version(payloads, ecc, needed)
     if needed > max_clear_square(version):
         raise SystemExit(
@@ -377,6 +383,8 @@ def main(argv: list[str] | None = None) -> int:
     cleared = clear * clear / (modules * modules)
     print(f"phrases      : {len(payloads)}")
     print(f"QR version   : {version} ({modules}x{modules} modules), ECC {args.ecc.upper()}")
+    if start != 1:
+        print(f"numbers      : #{start} … #{start + len(payloads) - 1}")
     print(f"blank centre : {clear}x{clear} modules = {cleared:.1%} of the code "
           f"(ECC h recovers ~30% of the codewords)")
     print(f"code size    : {side_mm:.2f} x {side_mm:.2f} mm "
@@ -387,7 +395,7 @@ def main(argv: list[str] | None = None) -> int:
     # --- individual codes ---------------------------------------------------
     pages: list[list[tuple[int, str, str]]] = []
     current: list[tuple[int, str, str]] = []
-    for number, payload in enumerate(payloads, start=1):
+    for number, payload in enumerate(payloads, start=start):
         path = os.path.join(codes_dir if not args.no_png else args.out,
                             f"{number:02d}.png")
         render_png(build_matrix(payload, number, version, ecc, clear), path,

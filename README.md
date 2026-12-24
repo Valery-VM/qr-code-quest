@@ -155,12 +155,39 @@ TOTAL: decoded 12/12, centre 12/12
 not installed (it is available in `requirements-dev.txt` as an optional extra).
 The script exits with a non-zero code if anything fails to decode.
 
+## Try it in the browser (no Python)
+
+The same generator also runs entirely in the browser — nothing to install and
+nothing is uploaded:
+
+**<https://valery-vm.github.io/qr-code-quest/>**
+
+Type the phrases (comma- or line-separated), set the first number, and press
+*Create*. The page shows the layout it picked (QR version, blank centre, code
+size, page count), renders the sheet previews, and decodes every code back with
+jsQR as a self-check. It gives you the **PDF**, the individual **PNGs** (as a ZIP)
+and a **Print** button.
+
+Saving: in Chrome or Edge you can pick a folder with the File System Access API
+and the PDF, `codes/*.png` and `preview/*.png` are written straight into it; in
+other browsers the same files arrive as downloads instead. The centre checks
+(finder/timing/alignment overlap, the safe size limit) are the same as in
+`qr_page.py`, and the built-in check reads the codes back module by module — so
+the page and the CLI produce interchangeable packs. If you prefer a
+command-line proof, feed the downloaded PDF to `verify.py`, passing the
+`--module-px` and `--start` values the page reported.
+
+The page is the static files in `docs/` (GitHub Pages serves `main:/docs/`), with
+the QR builder, PDF writer, decoder and ZIP packer vendored locally so it also
+works offline.
+
 ## Command line
 
 | option | default | meaning |
 |---|---|---|
 | `--phrases FILE` | `phrases.txt`, else `phrases.example.txt` | one phrase per line |
 | `--out DIR` | `out` | output directory |
+| `--start N` | `1` | ordinal number of the first code, to continue an existing set |
 | `--page` | `a4` | sheet size: `a4`, `a5`, `letter` |
 | `--cols`, `--rows` | `2`, `4` | grid on the sheet |
 | `--module-px` | `18` | pixels per module — this is what sets the print size |
@@ -212,6 +239,7 @@ verify.py             check a finished PDF by decoding it
 make_doc.py           optional: build a Russian project description (.docx)
 phrases.example.txt   demo phrase list
 examples/             images used in this README
+docs/                 the browser-only generator (GitHub Pages)
 ```
 
 ## Optional: a written description

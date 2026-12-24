@@ -95,6 +95,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Check a generated sheet by decoding it.")
     p.add_argument("--pdf", default=None, help="PDF to check (default out/qr_sheets_<page>.pdf)")
     p.add_argument("--phrases", help="the same phrase file that was used to build the PDF")
+    p.add_argument("--start", type=int, default=1,
+                   help="ordinal number of the first code (must match the build)")
     p.add_argument("--page", default="a4", choices=sorted(PAGE_SIZES))
     p.add_argument("--cols", type=int, default=DEFAULTS["cols"])
     p.add_argument("--rows", type=int, default=DEFAULTS["rows"])
@@ -112,7 +114,8 @@ def main(argv: list[str] | None = None) -> int:
     payloads = [t[:1].upper() + t[1:] for t in phrases]
     pdf_path = args.pdf or f"out/qr_sheets_{args.page}.pdf"
 
-    needed = max(needed_clear(n, args.padding) for n in range(1, len(payloads) + 1))
+    needed = max(needed_clear(n, args.padding)
+                 for n in range(args.start, args.start + len(payloads)))
     version = choose_version(payloads, ECC_LEVELS[args.ecc], needed)
     if needed > max_clear_square(version):
         print("centre larger than the free area — the sheet cannot be valid", file=sys.stderr)
@@ -146,8 +149,8 @@ def main(argv: list[str] | None = None) -> int:
         gray = np.asarray(bitmap.to_pil().convert("L"))
         page_plain = page_centre = 0
         for idx in range(per_page):
-            number = pi * per_page + idx + 1
-            if number > len(payloads):
+            number = args.start + pi * per_page + idx
+            if number > args.start + len(payloads) - 1:
                 break
             x, y, side = cell_box(layout, idx)
             x0, y0 = int(round(x * k)), int(round(y * k))
@@ -155,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
             cell = gray[y0:y0 + s, x0:x0 + s]
 
             decoded = decode_cell(detector, cell)
-            ok_text = decoded == payloads[number - 1]
+            ok_text = decoded == payloads[number - args.start]
             plain_ok += ok_text
             page_plain += ok_text
 

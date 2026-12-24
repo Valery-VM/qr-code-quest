@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR-квест — генератор кодов</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 data-i18n="title">QR-квест — генератор кодов</h1>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" id="lang-ru" class="lang-btn">RU</button>
+    <button type="button" id="lang-en" class="lang-btn">EN</button>
+  </div>
+</header>
+
+<p class="lead" data-i18n="lead"></p>
+
+<main>
+  <section class="card">
+    <label class="field">
+      <span class="label" data-i18n="phrases_label"></span>
+      <textarea id="phrases" rows="6" spellcheck="false"
+                data-i18n-placeholder="phrases_ph"></textarea>
+    </label>
+
+    <div class="row">
+      <label class="field small">
+        <span class="label" data-i18n="start_label"></span>
+        <input id="start" type="number" min="1" step="1" value="1">
+      </label>
+      <div class="field grow">
+        <span class="label" data-i18n="folder_label"></span>
+        <div class="folder">
+          <button type="button" id="pick" data-i18n="pick"></button>
+          <span id="folder-name" class="muted" data-i18n="pick_none"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <label id="force-wrap" class="force" hidden>
+      <input id="force" type="checkbox">
+      <span data-i18n="force_label"></span>
+    </label>
+
+    <button type="button" id="build" class="primary" data-i18n="build"></button>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <h2 data-i18n="result_title"></h2>
+    <dl id="summary" class="summary"></dl>
+    <p id="check" class="check" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" id="save" data-i18n="save" hidden></button>
+      <button type="button" id="pdf" data-i18n="pdf"></button>
+      <button type="button" id="zip" data-i18n="zip"></button>
+      <button type="button" id="print" data-i18n="print"></button>
+    </div>
+    <div id="previews" class="previews"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span data-i18n="privacy"></span>
+  <a href="https://github.com/Valery-VM/qr-code-quest">github.com/Valery-VM/qr-code-quest</a>
+</footer>
+
+<script src="vendor/qrcode-generator.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="vendor/fflate.min.js"></script>
+<script src="core.js"></script>
+<script src="render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
